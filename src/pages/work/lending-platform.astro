@@ -40,6 +40,10 @@ import FlowDiagram from "../../components/FlowDiagram.astro";
         phone app called each one in turn and waited for the answer.
       </p>
       <p>
+        The app also had to remember the order of the steps, and that order
+        changed with the type of applicant.
+      </p>
+      <p>
         For an app with a customer waiting on every screen, that hurt. Cold
         starts were long, deployments were messy, and when a step failed, poor
         observability made it hard to find out where.
@@ -56,9 +60,11 @@ import FlowDiagram from "../../components/FlowDiagram.astro";
       <ul>
         <li>
           <strong>Journeys driven by the backend.</strong> A sequence engine
-          tracked each customer's state, then told the app which screen came
-          next and what data it needed. The app no longer had to run the
-          journey itself.
+          tracked each customer's state. Every API response told the app which
+          page came next, the possible options and the data it needed. Once a
+          decision was made, the phone app and the web frontend both followed
+          the route the backend gave them, instead of remembering it
+          themselves.
         </li>
         <li>
           <strong>Slow work in Temporal.</strong> ML offers and third-party API

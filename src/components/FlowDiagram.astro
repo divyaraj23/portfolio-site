@@ -46,7 +46,7 @@ const scenes: Scene[] = [
         edges: { "app-home": "done", "app-basic": "flow" },
       },
       {
-        text: "The app works through the journey itself, calling one Lambda after another.",
+        text: "The app has to remember the order of steps for each applicant type.",
         nodes: { app: ["wait", "Waiting"], home: ["done", "Loaded"], basic: ["done", "Done"], credit: ["done", "Done"], kyc: ["active", "Working"] },
         edges: { "app-home": "done", "app-basic": "done", "app-credit": "done", "app-kyc": "flow" },
       },
@@ -100,8 +100,8 @@ const scenes: Scene[] = [
         edges: { "app-home": "flow", "home-s1": "flow", "home-s2": "flow", "home-s3": "flow" },
       },
       {
-        text: "The homepage loads. In an application, the journey service picks the next screen.",
-        nodes: { app: ["active", "Next screen"], home: ["done", "Loaded"], s1: ["done"], s2: ["done"], s3: ["done"], journey: ["active", "Choosing step"] },
+        text: "The homepage loads. In an application, each response tells the app which page is next.",
+        nodes: { app: ["active", "Next page"], home: ["done", "Loaded"], s1: ["done"], s2: ["done"], s3: ["done"], journey: ["active", "Choosing step"] },
         edges: { "app-home": "done", "home-s1": "done", "home-s2": "done", "home-s3": "done", "app-journey": "flow" },
       },
       {
