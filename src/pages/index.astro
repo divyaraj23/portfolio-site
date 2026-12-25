@@ -8,7 +8,7 @@ import Contact from "../components/Contact.astro";
 
 <BaseLayout
   title="Divyaraj Singh Sisodia | Engineering Manager"
-  description="Engineering Manager with 10+ years across Security SaaS and FinTech, building secure systems and high-performing teams."
+  description="Engineering Manager with 12+ years across Security SaaS and FinTech, building secure systems and high-performing teams."
 >
   <header class="site-header" id="site-header">
     <div class="container site-header__inner">
@@ -53,32 +53,6 @@ import Contact from "../components/Contact.astro";
       );
       items.forEach((el) => io.observe(el));
     }
-
-    // Count-up stats
-    const counters = document.querySelectorAll<HTMLElement>("[data-count]");
-    const run = (el: HTMLElement) => {
-      const target = parseFloat(el.dataset.count || "0");
-      const suffix = el.dataset.suffix || "";
-      const decimals = (el.dataset.count || "").includes(".") ? 1 : 0;
-      if (reduce) { el.textContent = target.toFixed(decimals) + suffix; return; }
-      const start = performance.now();
-      const dur = 1400;
-      const tick = (t: number) => {
-        const p = Math.min((t - start) / dur, 1);
-        const eased = 1 - Math.pow(1 - p, 3);
-        el.textContent = (target * eased).toFixed(decimals) + suffix;
-        if (p < 1) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    };
-    if ("IntersectionObserver" in window) {
-      const cio = new IntersectionObserver((entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) { run(e.target as HTMLElement); cio.unobserve(e.target); }
-        });
-      }, { threshold: 0.6 });
-      counters.forEach((el) => cio.observe(el));
-    } else counters.forEach(run);
 
     // Header state + progress bar + active nav link
     const header = document.getElementById("site-header")!;

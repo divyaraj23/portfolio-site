@@ -3,12 +3,15 @@ import "../styles/global.css";
 
 const {
   title = "Divyaraj Singh Sisodia | Engineering Leader",
-  description = "Engineering Manager with 10+ years across Security SaaS and FinTech. Building high-performing teams and scalable systems.",
+  description = "Engineering Manager with 12+ years across Security SaaS and FinTech. Building high-performing teams and scalable systems.",
 } = Astro.props;
 
 const canonicalUrl = Astro.site
   ? new URL(Astro.url.pathname, Astro.site)
   : Astro.url;
+const socialImage = new URL("/og-card.jpg", Astro.site ?? Astro.url).toString();
+const socialImageAlt =
+  "Divyaraj Singh Sisodia, Engineering Manager at JumpCloud";
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -28,12 +31,16 @@ const canonicalUrl = Astro.site
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonicalUrl.toString()} />
-    <meta property="og:image" content="/images/profile.jpg" />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={socialImageAlt} />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content="/images/profile.jpg" />
+    <meta name="twitter:image" content={socialImage} />
+    <meta name="twitter:image:alt" content={socialImageAlt} />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
