@@ -1,0 +1,263 @@
+---
+// Each step lists the full state of the scene, so any step can be drawn on its own.
+type State = "active" | "wait" | "error" | "done";
+type Node = { id: string; x: number; y: number; w: number; label: string; sub: string };
+type Edge = { id: string; d: string };
+type Step = {
+  text: string;
+  nodes: Record<string, [State, string?]>;
+  edges?: Record<string, "flow" | "error" | "done">;
+};
+type Scene = { id: string; name: string; label: string; nodes: Node[]; edges: Edge[]; steps: Step[] };
+
+const H = 54;
+
+const scenes: Scene[] = [
+  {
+    id: "before",
+    name: "Before",
+    label:
+      "Before: the app calls a homepage Lambda and a chain of four lending journey Lambdas, each waiting for the next.",
+    nodes: [
+      { id: "app", x: 110, y: 6, w: 140, label: "Customer app", sub: "" },
+      { id: "home", x: 6, y: 106, w: 144, label: "Homepage λ", sub: "Lambda" },
+      { id: "basic", x: 194, y: 106, w: 160, label: "Basic details λ", sub: "Lambda" },
+      { id: "credit", x: 194, y: 188, w: 160, label: "Credit check λ", sub: "Lambda" },
+      { id: "kyc", x: 194, y: 270, w: 160, label: "KYC λ", sub: "Lambda" },
+      { id: "ml", x: 194, y: 352, w: 160, label: "ML offers λ", sub: "Lambda" },
+    ],
+    edges: [
+      { id: "app-home", d: "M150 60 V83 H78 V106" },
+      { id: "app-basic", d: "M210 60 V83 H274 V106" },
+      { id: "basic-credit", d: "M274 160 V188" },
+      { id: "credit-kyc", d: "M274 242 V270" },
+      { id: "kyc-ml", d: "M274 324 V352" },
+    ],
+    steps: [
+      {
+        text: "A customer opens the app and waits while the homepage Lambda starts up.",
+        nodes: { app: ["wait", "Waiting"], home: ["wait", "Cold start"] },
+        edges: { "app-home": "flow" },
+      },
+      {
+        text: "They start an application. The first Lambda calls the next one and waits.",
+        nodes: { app: ["wait", "Waiting"], home: ["done", "Loaded"], basic: ["wait", "Waiting"], credit: ["active", "Working"] },
+        edges: { "app-home": "done", "app-basic": "flow", "basic-credit": "flow" },
+      },
+      {
+        text: "The chain grows. Every step is now waiting on the one below it.",
+        nodes: { app: ["wait", "Waiting"], home: ["done", "Loaded"], basic: ["wait", "Waiting"], credit: ["wait", "Waiting"], kyc: ["wait", "Waiting"], ml: ["wait", "Cold start"] },
+        edges: { "app-home": "done", "app-basic": "flow", "basic-credit": "flow", "credit-kyc": "flow", "kyc-ml": "flow" },
+      },
+      {
+        text: "The slow ML offer step fails at the very end.",
+        nodes: { app: ["wait", "Waiting"], home: ["done", "Loaded"], basic: ["wait", "Waiting"], credit: ["wait", "Waiting"], kyc: ["wait", "Waiting"], ml: ["error", "Failed"] },
+        edges: { "app-home": "done", "app-basic": "flow", "basic-credit": "flow", "credit-kyc": "flow", "kyc-ml": "error" },
+      },
+      {
+        text: "The failure travels back up the chain, and the customer sees an error.",
+        nodes: { app: ["error", "Error"], home: ["done", "Loaded"], basic: ["error", "Failed"], credit: ["error", "Failed"], kyc: ["error", "Failed"], ml: ["error", "Failed"] },
+        edges: { "app-home": "done", "app-basic": "error", "basic-credit": "error", "credit-kyc": "error", "kyc-ml": "error" },
+      },
+    ],
+  },
+  {
+    id: "after",
+    name: "After",
+    label:
+      "After: the app calls a Go homepage service that fetches statuses in parallel, and a Python journey service that hands slow work to Temporal.",
+    nodes: [
+      { id: "app", x: 110, y: 6, w: 140, label: "Customer app", sub: "" },
+      { id: "home", x: 6, y: 120, w: 160, label: "Homepage (Go)", sub: "Service" },
+      { id: "s1", x: 6, y: 234, w: 48, label: "Status", sub: "" },
+      { id: "s2", x: 62, y: 234, w: 48, label: "Status", sub: "" },
+      { id: "s3", x: 118, y: 234, w: 48, label: "Status", sub: "" },
+      { id: "journey", x: 194, y: 120, w: 160, label: "Journey (Python)", sub: "Service" },
+      { id: "temporal", x: 194, y: 234, w: 160, label: "Temporal", sub: "Workflows" },
+      { id: "ml", x: 194, y: 348, w: 76, label: "ML offers", sub: "" },
+      { id: "api", x: 278, y: 348, w: 76, label: "Partners", sub: "APIs" },
+    ],
+    edges: [
+      { id: "app-home", d: "M150 60 V90 H86 V120" },
+      { id: "home-s1", d: "M86 174 V204 H30 V234" },
+      { id: "home-s2", d: "M86 174 V234" },
+      { id: "home-s3", d: "M86 174 V204 H142 V234" },
+      { id: "app-journey", d: "M210 60 V90 H274 V120" },
+      { id: "journey-temporal", d: "M274 174 V234" },
+      { id: "temporal-ml", d: "M274 288 V318 H232 V348" },
+      { id: "temporal-api", d: "M274 288 V318 H316 V348" },
+    ],
+    steps: [
+      {
+        text: "A customer opens the app. The homepage service is already running.",
+        nodes: { app: ["active", "Loading"], home: ["active", "Working"] },
+        edges: { "app-home": "flow" },
+      },
+      {
+        text: "It fetches every status at the same time, not one after another.",
+        nodes: { app: ["active", "Loading"], home: ["active", "Working"], s1: ["active"], s2: ["active"], s3: ["active"] },
+        edges: { "app-home": "flow", "home-s1": "flow", "home-s2": "flow", "home-s3": "flow" },
+      },
+      {
+        text: "The homepage loads. In an application, the journey service picks the next screen.",
+        nodes: { app: ["active", "Next screen"], home: ["done", "Loaded"], s1: ["done"], s2: ["done"], s3: ["done"], journey: ["active", "Choosing step"] },
+        edges: { "app-home": "done", "home-s1": "done", "home-s2": "done", "home-s3": "done", "app-journey": "flow" },
+      },
+      {
+        text: "Slow work goes to Temporal, outside the customer's request.",
+        nodes: { app: ["active", "Responsive"], home: ["done", "Loaded"], s1: ["done"], s2: ["done"], s3: ["done"], journey: ["done", "Handed over"], temporal: ["active", "Running"], ml: ["active", "Working"], api: ["active", "Working"] },
+        edges: { "app-home": "done", "home-s1": "done", "home-s2": "done", "home-s3": "done", "app-journey": "done", "journey-temporal": "flow", "temporal-ml": "flow", "temporal-api": "flow" },
+      },
+      {
+        text: "The ML offer call fails. Temporal backs off, then tries again by itself.",
+        nodes: { app: ["active", "Responsive"], home: ["done", "Loaded"], s1: ["done"], s2: ["done"], s3: ["done"], journey: ["done", "Handed over"], temporal: ["wait", "Retrying"], ml: ["error", "Failed"], api: ["done", "Done"] },
+        edges: { "app-home": "done", "home-s1": "done", "home-s2": "done", "home-s3": "done", "app-journey": "done", "journey-temporal": "done", "temporal-ml": "error", "temporal-api": "done" },
+      },
+      {
+        text: "The retry works, and the customer gets their offer.",
+        nodes: { app: ["done", "Offer ready"], home: ["done", "Loaded"], s1: ["done"], s2: ["done"], s3: ["done"], journey: ["done", "Offer ready"], temporal: ["done", "Complete"], ml: ["done", "Done"], api: ["done", "Done"] },
+        edges: { "app-home": "done", "home-s1": "done", "home-s2": "done", "home-s3": "done", "app-journey": "done", "journey-temporal": "done", "temporal-ml": "done", "temporal-api": "done" },
+      },
+    ],
+  },
+];
+---
+
+<figure class="flow" data-flow>
+  <div class="flow__bar">
+    <div class="flow__tabs" role="group" aria-label="Choose an architecture">
+      {scenes.map((s, i) => (
+        <button type="button" data-show={s.id} aria-pressed={i === 0 ? "true" : "false"}>{s.name}</button>
+      ))}
+    </div>
+    <button type="button" class="flow__play" data-play>Play</button>
+  </div>
+
+  <div class="flow__scenes">
+    {scenes.map((s, i) => (
+      <div class:list={["flow__scene", { "is-on": i === 0 }]} data-scene={s.id} data-steps={JSON.stringify(s.steps)}>
+        <svg viewBox="0 0 360 412" role="img" aria-label={s.label}>
+          {s.edges.map((e) => <path class="flow__edge" data-edge={e.id} d={e.d} />)}
+          {s.nodes.map((n) => (
+            <g class="flow__node" data-node={n.id}>
+              <rect x={n.x} y={n.y} width={n.w} height={H} rx="10" />
+              <text class="flow__label" x={n.x + n.w / 2} y={n.y + (n.w < 60 ? 32 : 23)}>{n.label}</text>
+              {n.w >= 60 && <text class="flow__sub" data-sub={n.sub} x={n.x + n.w / 2} y={n.y + 42}>{n.sub}</text>}
+            </g>
+          ))}
+        </svg>
+        <div>
+          <p class="flow__name">{s.name}</p>
+          <ol class="flow__steps">
+            {s.steps.map((step) => <li>{step.text}</li>)}
+          </ol>
+        </div>
+      </div>
+    ))}
+  </div>
+  <figcaption>A simplified example of one request. Timings are not to scale.</figcaption>
+</figure>
+
+<script>
+  type Step = {
+    nodes: Record<string, [string, string?]>;
+    edges?: Record<string, string>;
+  };
+  const STEP_MS = 3200;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  document.querySelectorAll<HTMLElement>("[data-flow]").forEach((root) => {
+    const play = root.querySelector<HTMLButtonElement>("[data-play]")!;
+    const tabs = root.querySelectorAll<HTMLButtonElement>("[data-show]");
+    const scenes = new Map(
+      Array.from(root.querySelectorAll<HTMLElement>("[data-scene]")).map((el) => [
+        el.dataset.scene!,
+        { el, steps: JSON.parse(el.dataset.steps!) as Step[] },
+      ])
+    );
+    let current = "before";
+    let index = 0;
+    let timer: number | undefined;
+
+    const draw = () => {
+      const { el, steps } = scenes.get(current)!;
+      const step = steps[index];
+      el.querySelectorAll<SVGElement>("[data-node]").forEach((n) => {
+        const [state, note] = step.nodes[n.dataset.node!] ?? [];
+        n.setAttribute("data-state", state ?? "idle");
+        const sub = n.querySelector<SVGElement>("[data-sub]");
+        if (sub) sub.textContent = note ?? sub.dataset.sub!;
+      });
+      el.querySelectorAll<SVGElement>("[data-edge]").forEach((e) => {
+        e.setAttribute("data-state", step.edges?.[e.dataset.edge!] ?? "idle");
+      });
+      el.querySelectorAll("li").forEach((li, i) => {
+        li.classList.toggle("is-past", i < index);
+        if (i === index) li.setAttribute("aria-current", "step");
+        else li.removeAttribute("aria-current");
+      });
+    };
+
+    const last = () => scenes.get(current)!.steps.length - 1;
+    const label = () => {
+      play.textContent = timer ? "Pause" : index === last() ? "Replay" : "Play";
+    };
+    const stop = () => {
+      window.clearInterval(timer);
+      timer = undefined;
+      label();
+    };
+    const start = () => {
+      window.clearInterval(timer);
+      timer = window.setInterval(() => {
+        index += 1;
+        draw();
+        if (index === last()) stop();
+      }, STEP_MS);
+      label();
+    };
+
+    const show = (id: string) => {
+      stop();
+      current = id;
+      index = 0;
+      scenes.forEach(({ el }, key) => el.classList.toggle("is-on", key === id));
+      tabs.forEach((t) => t.setAttribute("aria-pressed", String(t.dataset.show === id)));
+      draw();
+      label();
+    };
+
+    let touched = false;
+    tabs.forEach((t) =>
+      t.addEventListener("click", () => {
+        touched = true;
+        show(t.dataset.show!);
+        if (!reduce) start();
+      })
+    );
+    play.addEventListener("click", () => {
+      touched = true;
+      if (timer) return stop();
+      if (index === last()) {
+        index = 0;
+        draw();
+      }
+      start();
+    });
+
+    show(current);
+
+    // Play once when the diagram scrolls into view
+    if (!reduce && "IntersectionObserver" in window) {
+      const io = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry.isIntersecting) return;
+          io.disconnect();
+          if (!touched) start();
+        },
+        { threshold: 0.5 }
+      );
+      io.observe(root);
+    }
+  });
+</script>

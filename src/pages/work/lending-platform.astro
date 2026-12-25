@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import FlowDiagram from "../../components/FlowDiagram.astro";
 ---
 
 <BaseLayout
@@ -50,27 +51,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
         by one, I split the system by the kind of work it was doing.
       </p>
 
-      <figure class="arch">
-        <div class="arch__side">
-          <h3>Before</h3>
-          <ul>
-            <li>Homepage Lambdas</li>
-            <li>Lending journey Lambdas</li>
-            <li>ML offer and partner API Lambdas</li>
-          </ul>
-          <p>Chained by synchronous calls</p>
-        </div>
-        <div class="arch__side arch__side--after">
-          <h3>After</h3>
-          <ul>
-            <li><strong>Homepage service</strong> Go</li>
-            <li><strong>Journey service</strong> Python, FastAPI</li>
-            <li><strong>Slow and external work</strong> Temporal workflows</li>
-          </ul>
-          <p>Split by the kind of work</p>
-        </div>
-        <figcaption>The system before and after the move.</figcaption>
-      </figure>
+      <FlowDiagram />
 
       <ul>
         <li>
