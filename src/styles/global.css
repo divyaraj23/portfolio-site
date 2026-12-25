@@ -822,6 +822,11 @@ html {
   border-block: 1px solid var(--line);
 }
 
+/* With an odd number of facts, the first fills its row */
+.case__facts div:first-child:nth-last-child(odd) {
+  grid-column: 1 / -1;
+}
+
 .case__facts dt {
   color: var(--muted);
   font-size: 0.9rem;
