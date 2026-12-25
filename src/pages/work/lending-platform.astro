@@ -29,7 +29,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
         <div><dt>Role</dt><dd>Staff Engineer, then Engineering Manager</dd></div>
         <div><dt>Stack</dt><dd>Go, Python, FastAPI, Temporal, AWS</dd></div>
         <div><dt>Homepage</dt><dd>Errors and latency more than halved</dd></div>
-        <div><dt>Deployments</dt><dd>Down to minutes</dd></div>
+        <div><dt>Deployments</dt><dd>From 30–40 minutes to a few minutes</dd></div>
       </dl>
 
       <h2>The problem</h2>
@@ -89,6 +89,17 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
         </li>
       </ul>
 
+      <h2>How we moved live customers</h2>
+      <p>
+        Most customers were in India, so traffic was lowest overnight. We
+        automated the switch to the new services and ran it at night, when the
+        fewest people were partway through an application.
+      </p>
+      <p>
+        I started the work alone, and we added engineers as it grew. Another
+        engineering manager joined me for the final phases.
+      </p>
+
       <h2>What I decided against</h2>
       <p>
         The main alternative was a monolith. I chose separate services because
@@ -106,9 +117,10 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 
       <h2>The result</h2>
       <p>
-        Homepage errors and latency both fell by more than half, and
-        deployments came down to minutes. By then I had become an engineering
-        manager, and I wrote Go and Temporal code alongside my team.
+        Compared with the Lambda version, homepage errors and latency both fell
+        by more than half. Deployments went from 30–40 minutes to a few
+        minutes. By then I had become an engineering manager, and I wrote Go
+        and Temporal code alongside my team.
       </p>
 
       <h2>What I would do differently</h2>
