@@ -68,7 +68,6 @@ portfolio-site/
 
 - **Name**: Divyaraj Singh Sisodia
 - **Email**: sisodia.divyarajsingh@gmail.com
-- **Phone**: +919620800430
 - **Location**: Bangalore, India
 - **LinkedIn**: [linkedin.com/in/divyarajsinghsisodia](https://www.linkedin.com/in/divyarajsinghsisodia)
 
