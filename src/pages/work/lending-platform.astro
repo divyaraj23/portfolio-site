@@ -4,8 +4,8 @@ import FlowDiagram from "../../components/FlowDiagram.astro";
 ---
 
 <BaseLayout
-  title="Moving a lending app off chained Lambdas | Divyaraj Singh Sisodia"
-  description="How I moved a user-facing lending app from synchronous Lambda chains to focused services and Temporal workflows, more than halving homepage errors and latency."
+  title="Moving a lending app off Lambdas | Divyaraj Singh Sisodia"
+  description="How I moved a user-facing lending app from Lambdas called one by one to focused services and Temporal workflows, more than halving homepage errors and latency."
 >
   <header class="site-header is-scrolled">
     <div class="container site-header__inner">
@@ -20,7 +20,7 @@ import FlowDiagram from "../../components/FlowDiagram.astro";
   <main class="container case">
     <article>
       <p class="case__eyebrow">Case study · Digital lending</p>
-      <h1>Moving a lending app off chained Lambdas</h1>
+      <h1>Moving a lending app off Lambdas</h1>
       <p class="case__lead">
         A digital lending company ran its whole customer app on AWS Lambda. I
         led the move to services shaped around the work each one does.
@@ -36,8 +36,8 @@ import FlowDiagram from "../../components/FlowDiagram.astro";
       <h2>The problem</h2>
       <p>
         Lambdas served the homepage. Lambdas also ran the lending journey, from
-        basic details to credit check, KYC and machine-learning offers, and
-        they called each other synchronously to do it.
+        basic details to credit check, KYC and machine-learning offers. The
+        phone app called each one in turn and waited for the answer.
       </p>
       <p>
         For an app with a customer waiting on every screen, that hurt. Cold
@@ -57,12 +57,13 @@ import FlowDiagram from "../../components/FlowDiagram.astro";
         <li>
           <strong>Journeys driven by the backend.</strong> A sequence engine
           tracked each customer's state, then told the app which screen came
-          next and what data it needed.
+          next and what data it needed. The app no longer had to run the
+          journey itself.
         </li>
         <li>
           <strong>Slow work in Temporal.</strong> ML offers and third-party API
-          calls moved into workflows with built-in retries and backoff, so they
-          no longer sat inside a synchronous chain.
+          calls moved into workflows with built-in retries and backoff, instead of
+          running while the app waited on a Lambda.
         </li>
         <li>
           <strong>A dedicated homepage service.</strong> The homepage looked

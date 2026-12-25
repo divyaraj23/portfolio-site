@@ -17,7 +17,7 @@ const scenes: Scene[] = [
     id: "before",
     name: "Before",
     label:
-      "Before: the app calls a homepage Lambda and a chain of four lending journey Lambdas, each waiting for the next.",
+      "Before: the phone app calls a homepage Lambda, then four lending journey Lambdas one after another.",
     nodes: [
       { id: "app", x: 110, y: 6, w: 140, label: "Customer app", sub: "" },
       { id: "home", x: 6, y: 106, w: 144, label: "Homepage λ", sub: "Lambda" },
@@ -26,12 +26,13 @@ const scenes: Scene[] = [
       { id: "kyc", x: 194, y: 270, w: 160, label: "KYC λ", sub: "Lambda" },
       { id: "ml", x: 194, y: 352, w: 160, label: "ML offers λ", sub: "Lambda" },
     ],
+    // Longest line first, so finished calls draw over the ones still to come
     edges: [
-      { id: "app-home", d: "M150 60 V83 H78 V106" },
-      { id: "app-basic", d: "M210 60 V83 H274 V106" },
-      { id: "basic-credit", d: "M274 160 V188" },
-      { id: "credit-kyc", d: "M274 242 V270" },
-      { id: "kyc-ml", d: "M274 324 V352" },
+      { id: "app-home", d: "M140 60 V83 H78 V106" },
+      { id: "app-ml", d: "M172 60 V379 H194" },
+      { id: "app-kyc", d: "M172 60 V297 H194" },
+      { id: "app-credit", d: "M172 60 V215 H194" },
+      { id: "app-basic", d: "M172 60 V133 H194" },
     ],
     steps: [
       {
@@ -40,24 +41,24 @@ const scenes: Scene[] = [
         edges: { "app-home": "flow" },
       },
       {
-        text: "They start an application. The first Lambda calls the next one and waits.",
-        nodes: { app: ["wait", "Waiting"], home: ["done", "Loaded"], basic: ["wait", "Waiting"], credit: ["active", "Working"] },
-        edges: { "app-home": "done", "app-basic": "flow", "basic-credit": "flow" },
+        text: "They start an application. The app calls the first Lambda and waits.",
+        nodes: { app: ["wait", "Waiting"], home: ["done", "Loaded"], basic: ["active", "Working"] },
+        edges: { "app-home": "done", "app-basic": "flow" },
       },
       {
-        text: "The chain grows. Every step is now waiting on the one below it.",
-        nodes: { app: ["wait", "Waiting"], home: ["done", "Loaded"], basic: ["wait", "Waiting"], credit: ["wait", "Waiting"], kyc: ["wait", "Waiting"], ml: ["wait", "Cold start"] },
-        edges: { "app-home": "done", "app-basic": "flow", "basic-credit": "flow", "credit-kyc": "flow", "kyc-ml": "flow" },
+        text: "The app works through the journey itself, calling one Lambda after another.",
+        nodes: { app: ["wait", "Waiting"], home: ["done", "Loaded"], basic: ["done", "Done"], credit: ["done", "Done"], kyc: ["active", "Working"] },
+        edges: { "app-home": "done", "app-basic": "done", "app-credit": "done", "app-kyc": "flow" },
       },
       {
-        text: "The slow ML offer step fails at the very end.",
-        nodes: { app: ["wait", "Waiting"], home: ["done", "Loaded"], basic: ["wait", "Waiting"], credit: ["wait", "Waiting"], kyc: ["wait", "Waiting"], ml: ["error", "Failed"] },
-        edges: { "app-home": "done", "app-basic": "flow", "basic-credit": "flow", "credit-kyc": "flow", "kyc-ml": "error" },
+        text: "The ML offers call is slow, and the customer is still waiting.",
+        nodes: { app: ["wait", "Waiting"], home: ["done", "Loaded"], basic: ["done", "Done"], credit: ["done", "Done"], kyc: ["done", "Done"], ml: ["wait", "Slow"] },
+        edges: { "app-home": "done", "app-basic": "done", "app-credit": "done", "app-kyc": "done", "app-ml": "flow" },
       },
       {
-        text: "The failure travels back up the chain, and the customer sees an error.",
-        nodes: { app: ["error", "Error"], home: ["done", "Loaded"], basic: ["error", "Failed"], credit: ["error", "Failed"], kyc: ["error", "Failed"], ml: ["error", "Failed"] },
-        edges: { "app-home": "done", "app-basic": "error", "basic-credit": "error", "credit-kyc": "error", "kyc-ml": "error" },
+        text: "The call fails, and the customer sees an error.",
+        nodes: { app: ["error", "Error"], home: ["done", "Loaded"], basic: ["done", "Done"], credit: ["done", "Done"], kyc: ["done", "Done"], ml: ["error", "Failed"] },
+        edges: { "app-home": "done", "app-basic": "done", "app-credit": "done", "app-kyc": "done", "app-ml": "error" },
       },
     ],
   },
@@ -155,7 +156,7 @@ const scenes: Scene[] = [
       </div>
     ))}
   </div>
-  <figcaption>A simplified example of one request. Timings are not to scale.</figcaption>
+  <figcaption>A simplified example of one customer's visit. Timings are not to scale.</figcaption>
 </figure>
 
 <script>
